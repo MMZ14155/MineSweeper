@@ -1,0 +1,3 @@
+EASY:0
+NORMAL:0
+HARD:0
