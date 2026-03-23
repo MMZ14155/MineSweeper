@@ -1,11 +1,13 @@
-#include "HomePage.h"
-#include "GameLevel.h"
-#include <SDL3/SDL.h>
 #include <iostream>
+
+#include <SDL3/SDL.h>
+
+#include "UI/Pages/GamePage.h"
+#include "UI/Pages/HomePage.h"
 
 int main(int argc, char* argv[]) {
     if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS) < 0) {
-        std::cerr << "SDL initialization failed: " << SDL_GetError() << std::endl;
+        LOG_ERROR(std::string("SDL initialization failed: ") + SDL_GetError());
         return 1;
     }
 
@@ -20,7 +22,7 @@ int main(int argc, char* argv[]) {
         &window,
         &renderer
     )) {
-        std::cerr << "Window or renderer creation failed: " << SDL_GetError() << std::endl;
+        LOG_ERROR(std::string("Window or renderer creation failed: ") + SDL_GetError());
         SDL_Quit();
         return 1;
     }
@@ -50,20 +52,20 @@ int main(int argc, char* argv[]) {
         int selectedLevel = homePage.getSelectedLevel();
         if (selectedLevel != -1) {
             Difficulty selectedDifficulty = static_cast<Difficulty>(selectedLevel);
-            GameLevel gameLevel(renderer, 1280, 720, selectedLevel, selectedDifficulty);
+            GamePage gamePage(renderer, 1280, 720, selectedLevel, selectedDifficulty);
             bool gameRunning = true;
 
             while (gameRunning) {
                 while (SDL_PollEvent(&event)) {
-                    gameLevel.handleEvents(event);
+                    gamePage.handleEvents(event);
 
-                    if (gameLevel.quitRequested()) {
+                    if (gamePage.quitRequested()) {
                         gameRunning = false;
                     }
                 }
 
-                gameLevel.update();
-                gameLevel.render();
+                gamePage.update();
+                gamePage.render();
 
                 SDL_Delay(16);
             }
